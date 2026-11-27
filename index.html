@@ -112,7 +112,7 @@
 									<label for="format">QR Code Format</label>
 									<select name="format" id="codeTypeSel" onchange="typeUpdate()">
 										<option value="0">aztec</option>
-										<option value="1">pdf417</option>
+										<option value="1" selected>pdf417</option>
 									</select>
 								</div>
 							</div>
@@ -133,5 +133,51 @@
 		<script src="./js/qrcode-generator.js"></script>
 		<script src="./js/html5-qrcode.js"></script>
 		<script src="./js/frontend.js"></script>
+
+		<script>
+window.addEventListener('load', () => {
+  // 1. Force PDF417 on initial load and after permalink/URL loads
+  const typeSel = document.getElementById('codeTypeSel');
+  if (typeSel && typeSel.value !== '1') {
+    typeSel.value = '1';
+    if (typeof typeUpdate === 'function') typeUpdate();
+  }
+
+  // 2. Create a visible info card right below the barcode
+  const qrContainer = document.getElementById('qrcode');
+  const infoBox = document.createElement('div');
+  infoBox.id = 'visibleFlightInfo';
+  infoBox.style.cssText = 'margin-top: 16px; padding: 12px; border: 1px solid #ccc; border-radius: 8px; text-align: left; font-family: monospace; font-size: 14px; line-height: 1.6;';
+  qrContainer.appendChild(infoBox);
+
+  // 3. Read current input fields and render them on screen
+  const renderInfo = () => {
+    const first = document.getElementById('firstNameEd')?.value || '';
+    const last = document.getElementById('lastNameEd')?.value || '';
+    const pnr = document.getElementById('bookRefEd')?.value || '';
+    const date = document.getElementById('dateEd')?.value || '';
+    const from = document.getElementById('fromEd')?.value || '';
+    const to = document.getElementById('toEd')?.value || '';
+    const op = document.getElementById('fOpEd')?.value || '';
+    const num = document.getElementById('fNumEd')?.value || '';
+    const seat = document.getElementById('seatNumEd')?.value || '';
+    const cabin = document.getElementById('classSel')?.value || '';
+
+    infoBox.innerHTML = `
+      <strong>PASSENGER:</strong> ${last.toUpperCase()}/${first.toUpperCase()}<br>
+      <strong>FLIGHT:</strong> ${op.toUpperCase()} ${num} &nbsp;|&nbsp; <strong>ROUTE:</strong> ${from.toUpperCase()} &rarr; ${to.toUpperCase()}<br>
+      <strong>DATE:</strong> ${date} &nbsp;|&nbsp; <strong>SEAT:</strong> ${seat.toUpperCase()} (${cabin}) &nbsp;|&nbsp; <strong>PNR:</strong> ${pnr.toUpperCase()}
+    `;
+  };
+
+  // Run once after page/permalink finishes loading, and update whenever fields change
+  setTimeout(renderInfo, 300);
+  document.querySelectorAll('#inputArea input, #inputArea select').forEach(el => {
+    el.addEventListener('input', renderInfo);
+    el.addEventListener('change', renderInfo);
+  });
+});
+</script>
+
 	</body>
 </html>
